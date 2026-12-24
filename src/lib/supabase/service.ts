@@ -1,0 +1,42 @@
+import "server-only";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getPublicSupabaseConfig } from "@/lib/env";
+
+// SERVER-ONLY (SPEC §5.6). This module uses the service-role key, which bypasses
+// RLS. It must never be imported into a client bundle:
+//   - `import "server-only"` throws at build if a client module imports this.
+//   - ESLint forbids importing it from components / "use client" files.
+//   - scripts/check-client-bundle.mjs greps the built client chunks for the
+//     sentinel below and for SUPABASE_SERVICE_ROLE_KEY.
+//
+// Must stay in sync with scripts/check-client-bundle.mjs.
+export const SERVICE_MODULE_SENTINEL =
+  "ILLMORA_SERVICE_ROLE_MODULE_DO_NOT_SHIP_TO_CLIENT";
+
+let cached: SupabaseClient | null = null;
+
+/**
+ * Supabase client authenticated with the service-role key. Bypasses RLS.
+ * Use ONLY for operations that are deliberately cross-tenant or pre-auth:
+ * invite acceptance, cron jobs, and audited super-admin actions (SPEC §5.6).
+ * Never use it to serve ordinary tenant-scoped reads/writes — those go through
+ * the RLS-enforced server client so policies apply.
+ */
+export function createServiceClient(): SupabaseClient {
+  if (cached) return cached;
+
+  const { url } = getPublicSupabaseConfig();
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!serviceRoleKey) {
+    throw new Error("Missing required environment variable: SUPABASE_SERVICE_ROLE_KEY");
+  }
+
+  cached = createClient(url, serviceRoleKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+      detectSessionInUrl: false,
+    },
+  });
+  return cached;
+}
