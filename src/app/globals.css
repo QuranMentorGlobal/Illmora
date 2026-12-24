@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --color-green-950: #082a1f;
+  --color-green-900: #0b3a2b;
+  --color-green-800: #0f4d38;
+  --color-green-700: #166147;
+  --color-green-100: #dcebe3;
+  --color-green-50: #eef6f1;
+  --color-gold-600: #a67c1f;
+  --color-gold-500: #c9a24b;
+  --color-gold-400: #d9b865;
+  --color-gold-100: #f4e9cc;
+  --color-cream: #fbf7ee;
+  --color-ivory: #f5efe0;
+  --color-ink: #1b221e;
+  --color-muted: #55615a;
+  --color-line: #e4dcc8;
+
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Subtle eight-point star pattern, used on dark green sections */
+.pattern-star {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23c9a24b' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M36 6l7.4 12.6L58 15l-3.6 14.6L66 36l-11.6 6.4L58 57l-14.6-3.6L36 66l-7.4-12.6L14 57l3.6-14.6L6 36l11.6-6.4L14 15l14.6 3.6z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.fade-up {
+  animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .fade-up {
+    animation: none;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold-500);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
