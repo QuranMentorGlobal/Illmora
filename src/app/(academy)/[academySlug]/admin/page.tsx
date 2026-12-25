@@ -9,6 +9,7 @@ import {
   StatCard,
   Card,
   Badge,
+  Avatar,
   TableShell,
   Th,
   Td,
@@ -113,17 +114,19 @@ export default async function AcademyAdminHome({
               members.map((m) => {
                 const isSelf = m.userId === ctx.user.id;
                 return (
-                  <tr
-                    key={m.id}
-                    className="border-b border-line align-top last:border-0 hover:bg-ivory/30"
-                  >
+                  <tr key={m.id} className="border-b border-line align-top last:border-0">
                     <Td className="text-ink">
-                      <span className="font-medium">{m.email ?? m.userId}</span>
-                      {isSelf ? (
-                        <span className="ml-2 align-middle">
-                          <Badge tone="muted">you</Badge>
+                      <span className="flex items-center gap-3">
+                        <Avatar label={m.email ?? m.userId} />
+                        <span className="min-w-0">
+                          <span className="font-medium">{m.email ?? m.userId}</span>
+                          {isSelf ? (
+                            <span className="ml-2 align-middle">
+                              <Badge tone="muted">you</Badge>
+                            </span>
+                          ) : null}
                         </span>
-                      ) : null}
+                      </span>
                     </Td>
                     <Td className="text-ink">{ROLE_LABELS[m.role]}</Td>
                     <Td>
@@ -179,10 +182,7 @@ export default async function AcademyAdminHome({
               <EmptyRow colSpan={4}>No pending invites.</EmptyRow>
             ) : (
               invites.map((inv) => (
-                <tr
-                  key={inv.id}
-                  className="border-b border-line last:border-0 hover:bg-ivory/30"
-                >
+                <tr key={inv.id} className="border-b border-line last:border-0">
                   <Td className="text-ink">{inv.email}</Td>
                   <Td className="text-ink">
                     {ROLE_LABELS[inv.role as MemberRole] ?? inv.role}

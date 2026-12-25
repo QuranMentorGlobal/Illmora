@@ -10,7 +10,8 @@ export default function LoginPage() {
   const [state, action] = useActionState(signInAction, initial);
   return (
     <>
-      <h1 className="mb-6 font-display text-2xl text-green-900">Sign in to Illmora</h1>
+      <h1 className="font-display text-2xl text-green-900">Welcome back</h1>
+      <p className="mb-6 mt-1 text-sm text-muted">Sign in to your account.</p>
       <form action={action} className="space-y-4">
         <Field label="Email" name="email" type="email" autoComplete="email" />
         <Field label="Password" name="password" type="password" autoComplete="current-password" />

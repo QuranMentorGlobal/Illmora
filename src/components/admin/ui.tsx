@@ -12,16 +12,18 @@ export function StatCard({
   icon?: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+    <div className="group rounded-2xl border border-line bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-green-100 hover:shadow-md">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium text-muted">{label}</span>
         {icon ? (
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-50 text-green-800">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold-100 text-gold-600 transition group-hover:bg-gold-500/20">
             {icon}
           </span>
         ) : null}
       </div>
-      <div className="mt-3 font-display text-4xl text-green-900">{value}</div>
+      <div className="mt-3 font-display text-4xl tabular-nums text-green-900">
+        {value}
+      </div>
     </div>
   );
 }
@@ -42,7 +44,7 @@ export function Card({
   return (
     <section
       id={id}
-      className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6"
+      className="rounded-2xl border border-line bg-white p-6 shadow-sm"
     >
       {title ? (
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -82,6 +84,16 @@ export function Badge({
   );
 }
 
+// Initial-letter avatar for a person or entity.
+export function Avatar({ label }: { label: string }) {
+  const ch = (label.trim()[0] ?? "?").toUpperCase();
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-sm font-semibold text-green-800">
+      {ch}
+    </span>
+  );
+}
+
 export function TableShell({
   head,
   children,
@@ -91,8 +103,8 @@ export function TableShell({
 }) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
-      <table className="w-full text-left text-sm">
-        <thead className="border-b border-line bg-ivory/40 text-xs uppercase tracking-wide text-muted">
+      <table className="w-full text-left text-sm [&_tbody_tr:nth-child(even)]:bg-ivory/20">
+        <thead className="border-b border-line bg-ivory/50 text-xs uppercase tracking-wide text-muted">
           <tr>{head}</tr>
         </thead>
         <tbody>{children}</tbody>
@@ -101,24 +113,40 @@ export function TableShell({
   );
 }
 
-export function Th({ children }: { children?: ReactNode }) {
-  return <th className="px-4 py-3 font-medium">{children}</th>;
+export function Th({
+  children,
+  align = "left",
+}: {
+  children?: ReactNode;
+  align?: "left" | "right";
+}) {
+  return (
+    <th className={`px-4 py-3 font-medium ${align === "right" ? "text-right" : ""}`}>
+      {children}
+    </th>
+  );
 }
 
 export function Td({
   children,
   className = "",
+  num = false,
 }: {
   children?: ReactNode;
   className?: string;
+  num?: boolean;
 }) {
-  return <td className={`px-4 py-3 ${className}`}>{children}</td>;
+  return (
+    <td className={`px-4 py-3 ${num ? "text-right tabular-nums" : ""} ${className}`}>
+      {children}
+    </td>
+  );
 }
 
 export function EmptyRow({ colSpan, children }: { colSpan: number; children: ReactNode }) {
   return (
-    <tr>
-      <td colSpan={colSpan} className="px-4 py-8 text-center text-sm text-muted">
+    <tr className="!bg-transparent">
+      <td colSpan={colSpan} className="px-4 py-10 text-center text-sm text-muted">
         {children}
       </td>
     </tr>

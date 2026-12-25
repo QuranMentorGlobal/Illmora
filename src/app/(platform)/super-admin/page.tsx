@@ -12,6 +12,7 @@ import {
   StatCard,
   Card,
   Badge,
+  Avatar,
   TableShell,
   Th,
   Td,
@@ -88,10 +89,10 @@ export default async function SuperAdminHome() {
                 <Th>Name</Th>
                 <Th>Slug</Th>
                 <Th>Status</Th>
-                <Th>Admins</Th>
-                <Th>Teachers</Th>
-                <Th>Students</Th>
-                <Th>Active</Th>
+                <Th align="right">Admins</Th>
+                <Th align="right">Teachers</Th>
+                <Th align="right">Students</Th>
+                <Th align="right">Active</Th>
                 <Th>Manage</Th>
               </>
             }
@@ -100,21 +101,23 @@ export default async function SuperAdminHome() {
               <EmptyRow colSpan={8}>No academies yet. Create one above.</EmptyRow>
             ) : (
               academies.map((a) => (
-                <tr
-                  key={a.id}
-                  className="border-b border-line align-top last:border-0 hover:bg-ivory/30"
-                >
-                  <Td className="font-medium text-ink">{a.name}</Td>
+                <tr key={a.id} className="border-b border-line align-top last:border-0">
+                  <Td className="text-ink">
+                    <span className="flex items-center gap-3">
+                      <Avatar label={a.name} />
+                      <span className="font-medium">{a.name}</span>
+                    </span>
+                  </Td>
                   <Td className="text-muted">{a.slug}</Td>
                   <Td>
                     <Badge tone={a.status === "active" ? "green" : "red"}>
                       {a.status}
                     </Badge>
                   </Td>
-                  <Td className="text-ink">{a.counts.academy_admin}</Td>
-                  <Td className="text-ink">{a.counts.teacher}</Td>
-                  <Td className="text-ink">{a.counts.student}</Td>
-                  <Td className="text-ink">{a.counts.active}</Td>
+                  <Td num className="text-ink">{a.counts.academy_admin}</Td>
+                  <Td num className="text-ink">{a.counts.teacher}</Td>
+                  <Td num className="text-ink">{a.counts.student}</Td>
+                  <Td num className="text-ink">{a.counts.active}</Td>
                   <Td>
                     <AcademyStatusForm academyId={a.id} status={a.status} />
                   </Td>
@@ -157,10 +160,7 @@ export default async function SuperAdminHome() {
                 <EmptyRow colSpan={4}>No activity yet.</EmptyRow>
               ) : (
                 audit.map((r) => (
-                  <tr
-                    key={r.id}
-                    className="border-b border-line last:border-0 hover:bg-ivory/30"
-                  >
+                  <tr key={r.id} className="border-b border-line last:border-0">
                     <Td className="whitespace-nowrap text-muted">
                       {fmtDate(r.createdAt)}
                     </Td>

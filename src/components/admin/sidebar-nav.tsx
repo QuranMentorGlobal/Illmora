@@ -51,14 +51,19 @@ export function SidebarNav({
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={[
-              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
+              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
               horizontal ? "whitespace-nowrap" : "",
               active
-                ? "bg-green-800 text-cream shadow-sm"
-                : "text-green-100/75 hover:bg-green-900 hover:text-cream",
+                ? "bg-green-800/80 text-cream shadow-sm ring-1 ring-inset ring-gold-500/30"
+                : "text-green-100/70 hover:bg-white/5 hover:text-cream",
             ].join(" ")}
           >
-            <Icon className="h-[18px] w-[18px] shrink-0" />
+            <Icon
+              className={[
+                "h-[18px] w-[18px] shrink-0 transition",
+                active ? "text-gold-400" : "text-green-100/60 group-hover:text-gold-400",
+              ].join(" ")}
+            />
             {item.label}
           </Link>
         );

@@ -19,7 +19,7 @@ export function Field(props: {
         autoComplete={autoComplete}
         required={required}
         defaultValue={defaultValue}
-        className="w-full rounded-lg border border-line bg-white px-3 py-2 text-ink outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
+        className="w-full rounded-xl border border-line bg-white px-3 py-2 text-ink outline-none transition focus:border-green-700 focus:ring-2 focus:ring-green-100"
       />
     </label>
   );
@@ -31,7 +31,7 @@ export function SubmitButton({ children }: { children: React.ReactNode }) {
     <button
       type="submit"
       disabled={pending}
-      className="w-full rounded-lg bg-green-900 px-3 py-2 font-medium text-cream transition hover:bg-green-800 disabled:opacity-60"
+      className="w-full rounded-full bg-green-900 px-3 py-2.5 font-semibold text-cream transition hover:bg-green-800 disabled:opacity-60"
     >
       {pending ? "Please wait…" : children}
     </button>
