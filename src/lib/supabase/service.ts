@@ -26,9 +26,18 @@ export function createServiceClient(): SupabaseClient {
   if (cached) return cached;
 
   const { url } = getPublicSupabaseConfig();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  // Prefer the new Supabase secret key (sb_secret_...) which the Supabase/Vercel
+  // integration provisions; fall back to the legacy service-role JWT. Both grant
+  // service_role access and bypass RLS. (The legacy SUPABASE_SERVICE_ROLE_KEY env
+  // var set by some integrations may resolve to the anon role — a 42501 permission
+  // error — so the secret key is the reliable source.)
+  const serviceRoleKey = (
+    process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY
+  )?.trim();
   if (!serviceRoleKey) {
-    throw new Error("Missing required environment variable: SUPABASE_SERVICE_ROLE_KEY");
+    throw new Error(
+      "Missing required environment variable: SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY)",
+    );
   }
 
   cached = createClient(url, serviceRoleKey, {

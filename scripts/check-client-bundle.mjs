@@ -15,9 +15,12 @@ const CLIENT_DIR = join(ROOT, ".next", "static");
 // Must match SERVICE_MODULE_SENTINEL in src/lib/supabase/service.ts.
 const SENTINEL = "ILLMORA_SERVICE_ROLE_MODULE_DO_NOT_SHIP_TO_CLIENT";
 
-const NEEDLES = [SENTINEL, "SUPABASE_SERVICE_ROLE_KEY"];
-const secretValue = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-if (secretValue && secretValue.length > 8) NEEDLES.push(secretValue);
+const NEEDLES = [SENTINEL, "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY"];
+for (const name of ["SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY"]) {
+  const value = process.env[name]?.trim();
+  if (value && value.length > 8) NEEDLES.push(value);
+}
+const secretValues = new Set(NEEDLES.slice(3));
 
 async function* walk(dir) {
   let entries;
@@ -59,7 +62,7 @@ async function main() {
   if (hits.length > 0) {
     console.error("[check:bundle] SERVICE-ROLE LEAK DETECTED in client bundle:");
     for (const hit of hits) {
-      const shown = hit.needle === secretValue ? "<service-role value>" : hit.needle;
+      const shown = secretValues.has(hit.needle) ? "<secret value>" : hit.needle;
       console.error(`  - ${hit.file}  (matched: ${shown})`);
     }
     process.exit(1);

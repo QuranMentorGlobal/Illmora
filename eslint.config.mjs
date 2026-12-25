@@ -73,6 +73,18 @@ export default tseslint.config(
           message:
             "SUPABASE_SERVICE_ROLE_KEY may only be read in src/lib/supabase/service.ts.",
         },
+        {
+          selector:
+            "MemberExpression[object.object.name='process'][object.property.name='env'][property.name='SUPABASE_SECRET_KEY']",
+          message:
+            "SUPABASE_SECRET_KEY may only be read in src/lib/supabase/service.ts.",
+        },
+        {
+          selector:
+            "MemberExpression[object.object.name='process'][object.property.name='env'][property.value='SUPABASE_SECRET_KEY']",
+          message:
+            "SUPABASE_SECRET_KEY may only be read in src/lib/supabase/service.ts.",
+        },
       ],
     },
   },
