@@ -30,13 +30,13 @@ function Submit({
   const { pending } = useFormStatus();
   const cls =
     variant === "primary"
-      ? "bg-green-900 text-cream hover:bg-green-800"
-      : "border border-line text-ink hover:bg-ivory";
+      ? "bg-green-900 px-5 py-2.5 font-semibold text-cream hover:bg-green-800"
+      : "border border-line px-3 py-1.5 font-medium text-ink hover:bg-ivory";
   return (
     <button
       type="submit"
       disabled={pending}
-      className={`rounded-lg px-3 py-2 text-sm font-medium transition disabled:opacity-60 ${cls}`}
+      className={`rounded-full text-sm transition disabled:opacity-60 ${cls}`}
     >
       {pending ? "Working…" : children}
     </button>
@@ -63,13 +63,13 @@ export function InviteForm({ slug }: { slug: string }) {
           required
           placeholder="person@example.com"
           aria-label="Email"
-          className="w-full rounded-lg border border-line bg-white px-3 py-2 text-ink outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
+          className="w-full rounded-xl border border-line bg-white px-3 py-2 text-ink outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
         />
         <select
           name="role"
           defaultValue="student"
           aria-label="Role"
-          className="rounded-lg border border-line bg-white px-3 py-2 text-ink outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
+          className="rounded-xl border border-line bg-white px-3 py-2 text-ink outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
         >
           <option value="student">Student</option>
           <option value="teacher">Teacher</option>
@@ -118,7 +118,7 @@ export function MemberRoleForm({
         name="role"
         defaultValue={role}
         aria-label="Role"
-        className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm text-ink outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
+        className="rounded-xl border border-line bg-white px-2 py-1.5 text-sm text-ink outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
       >
         {(Object.keys(ROLE_LABELS) as Role[]).map((r) => (
           <option key={r} value={r}>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Building2, CheckCircle2, PauseCircle, Users } from "lucide-react";
 import { guardPage } from "@/lib/auth/guard-page";
 import { requirePlatformAdmin } from "@/lib/auth/guards";
 import {
@@ -6,40 +6,35 @@ import {
   getRecentAudit,
   getPlatformAdmins,
 } from "@/lib/tenancy/admin";
+import { AppShell } from "@/components/admin/app-shell";
+import type { NavItem } from "@/components/admin/sidebar-nav";
+import {
+  StatCard,
+  Card,
+  Badge,
+  TableShell,
+  Th,
+  Td,
+  EmptyRow,
+} from "@/components/admin/ui";
 import { CreateAcademyForm, AcademyStatusForm } from "./_components/forms";
 
 export const dynamic = "force-dynamic";
 
-function StatCard({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-xl border border-line bg-white p-4">
-      <div className="font-display text-3xl text-green-900">{value}</div>
-      <div className="text-sm text-muted">{label}</div>
-    </div>
-  );
-}
+const NAV: NavItem[] = [
+  { href: "/super-admin", label: "Dashboard", icon: "dashboard" },
+];
 
-function StatusBadge({ status }: { status: "active" | "suspended" }) {
-  const cls =
-    status === "active"
-      ? "bg-green-100 text-green-800"
-      : "bg-red-50 text-red-700";
-  return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${cls}`}>
-      {status}
-    </span>
-  );
-}
+const ICON = "h-[18px] w-[18px]";
 
 function fmtDate(iso: string | null): string {
   if (!iso) return "—";
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "—" : d.toISOString().replace("T", " ").slice(0, 16);
+  return Number.isNaN(d.getTime())
+    ? "—"
+    : d.toISOString().replace("T", " ").slice(0, 16);
 }
 
-// Super Admin portal (SPEC §2, §3). Platform-wide oversight: academies with
-// membership counts, create / suspend / activate (audited), platform admins and
-// the recent audit log. All data is resolved server-side via the service client.
 export default async function SuperAdminHome() {
   const user = await guardPage(() => requirePlatformAdmin());
   const [{ academies, stats }, audit, admins] = await Promise.all([
@@ -49,135 +44,136 @@ export default async function SuperAdminHome() {
   ]);
 
   return (
-    <main className="mx-auto max-w-6xl space-y-10 p-6 sm:p-8">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl text-green-900">Super Admin</h1>
-          <p className="text-sm text-muted">
-            Signed in as {user.email ?? user.id}
-          </p>
-        </div>
-        <Link
-          href="/logout"
-          className="rounded-lg border border-line px-3 py-2 text-sm text-ink transition hover:bg-ivory"
-          prefetch={false}
+    <AppShell
+      nav={NAV}
+      user={{ email: user.email, roleLabel: "Platform owner" }}
+      title="Platform overview"
+      subtitle="Every academy on Illmora, at a glance."
+    >
+      <div className="space-y-8">
+        <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <StatCard
+            label="Academies"
+            value={stats.academies}
+            icon={<Building2 className={ICON} />}
+          />
+          <StatCard
+            label="Active"
+            value={stats.activeAcademies}
+            icon={<CheckCircle2 className={ICON} />}
+          />
+          <StatCard
+            label="Suspended"
+            value={stats.suspendedAcademies}
+            icon={<PauseCircle className={ICON} />}
+          />
+          <StatCard
+            label="Members"
+            value={stats.members}
+            icon={<Users className={ICON} />}
+          />
+        </section>
+
+        <Card
+          title="New academy"
+          description="Create a tenant. It becomes active immediately."
         >
-          Log out
-        </Link>
-      </header>
-
-      <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <StatCard label="Academies" value={stats.academies} />
-        <StatCard label="Active" value={stats.activeAcademies} />
-        <StatCard label="Suspended" value={stats.suspendedAcademies} />
-        <StatCard label="Members" value={stats.members} />
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="font-display text-xl text-green-900">New academy</h2>
-        <div className="rounded-xl border border-line bg-white p-4">
           <CreateAcademyForm />
-        </div>
-      </section>
+        </Card>
 
-      <section className="space-y-3">
-        <h2 className="font-display text-xl text-green-900">Academies</h2>
-        <div className="overflow-x-auto rounded-xl border border-line bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-line text-muted">
-              <tr>
-                <th className="p-3 font-medium">Name</th>
-                <th className="p-3 font-medium">Slug</th>
-                <th className="p-3 font-medium">Status</th>
-                <th className="p-3 font-medium">Admins</th>
-                <th className="p-3 font-medium">Teachers</th>
-                <th className="p-3 font-medium">Students</th>
-                <th className="p-3 font-medium">Active</th>
-                <th className="p-3 font-medium">Manage</th>
-              </tr>
-            </thead>
-            <tbody>
-              {academies.length === 0 ? (
-                <tr>
-                  <td className="p-3 text-muted" colSpan={8}>
-                    No academies yet. Create one above.
-                  </td>
+        <Card title="Academies" description="Membership by role, and tenant status.">
+          <TableShell
+            head={
+              <>
+                <Th>Name</Th>
+                <Th>Slug</Th>
+                <Th>Status</Th>
+                <Th>Admins</Th>
+                <Th>Teachers</Th>
+                <Th>Students</Th>
+                <Th>Active</Th>
+                <Th>Manage</Th>
+              </>
+            }
+          >
+            {academies.length === 0 ? (
+              <EmptyRow colSpan={8}>No academies yet. Create one above.</EmptyRow>
+            ) : (
+              academies.map((a) => (
+                <tr
+                  key={a.id}
+                  className="border-b border-line align-top last:border-0 hover:bg-ivory/30"
+                >
+                  <Td className="font-medium text-ink">{a.name}</Td>
+                  <Td className="text-muted">{a.slug}</Td>
+                  <Td>
+                    <Badge tone={a.status === "active" ? "green" : "red"}>
+                      {a.status}
+                    </Badge>
+                  </Td>
+                  <Td className="text-ink">{a.counts.academy_admin}</Td>
+                  <Td className="text-ink">{a.counts.teacher}</Td>
+                  <Td className="text-ink">{a.counts.student}</Td>
+                  <Td className="text-ink">{a.counts.active}</Td>
+                  <Td>
+                    <AcademyStatusForm academyId={a.id} status={a.status} />
+                  </Td>
                 </tr>
-              ) : (
-                academies.map((a) => (
-                  <tr key={a.id} className="border-b border-line last:border-0">
-                    <td className="p-3 text-ink">{a.name}</td>
-                    <td className="p-3 text-muted">{a.slug}</td>
-                    <td className="p-3">
-                      <StatusBadge status={a.status} />
-                    </td>
-                    <td className="p-3 text-ink">{a.counts.academy_admin}</td>
-                    <td className="p-3 text-ink">{a.counts.teacher}</td>
-                    <td className="p-3 text-ink">{a.counts.student}</td>
-                    <td className="p-3 text-ink">{a.counts.active}</td>
-                    <td className="p-3">
-                      <AcademyStatusForm academyId={a.id} status={a.status} />
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+              ))
+            )}
+          </TableShell>
+        </Card>
 
-      <section className="space-y-3">
-        <h2 className="font-display text-xl text-green-900">Platform admins</h2>
-        <div className="rounded-xl border border-line bg-white p-4">
-          {admins.length === 0 ? (
-            <p className="text-sm text-muted">None.</p>
-          ) : (
-            <ul className="space-y-1 text-sm text-ink">
-              {admins.map((p) => (
-                <li key={p.userId} className="font-mono">
-                  {p.email ?? p.userId}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+          <Card title="Platform admins">
+            {admins.length === 0 ? (
+              <p className="text-sm text-muted">None.</p>
+            ) : (
+              <ul className="space-y-2 text-sm text-ink">
+                {admins.map((p) => (
+                  <li
+                    key={p.userId}
+                    className="rounded-lg border border-line bg-ivory/30 px-3 py-2 font-mono text-xs"
+                  >
+                    {p.email ?? p.userId}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
 
-      <section className="space-y-3">
-        <h2 className="font-display text-xl text-green-900">Recent activity</h2>
-        <div className="overflow-x-auto rounded-xl border border-line bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-line text-muted">
-              <tr>
-                <th className="p-3 font-medium">When</th>
-                <th className="p-3 font-medium">Actor</th>
-                <th className="p-3 font-medium">Action</th>
-                <th className="p-3 font-medium">Target</th>
-                <th className="p-3 font-medium">Reason</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Card title="Recent activity" description="The audit log.">
+            <TableShell
+              head={
+                <>
+                  <Th>When</Th>
+                  <Th>Actor</Th>
+                  <Th>Action</Th>
+                  <Th>Reason</Th>
+                </>
+              }
+            >
               {audit.length === 0 ? (
-                <tr>
-                  <td className="p-3 text-muted" colSpan={5}>
-                    No activity yet.
-                  </td>
-                </tr>
+                <EmptyRow colSpan={4}>No activity yet.</EmptyRow>
               ) : (
                 audit.map((r) => (
-                  <tr key={r.id} className="border-b border-line last:border-0">
-                    <td className="p-3 text-muted">{fmtDate(r.createdAt)}</td>
-                    <td className="p-3 text-ink">{r.actorEmail ?? r.actorUserId}</td>
-                    <td className="p-3 text-ink">{r.action}</td>
-                    <td className="p-3 text-muted">{r.target}</td>
-                    <td className="p-3 text-muted">{r.reason ?? "—"}</td>
+                  <tr
+                    key={r.id}
+                    className="border-b border-line last:border-0 hover:bg-ivory/30"
+                  >
+                    <Td className="whitespace-nowrap text-muted">
+                      {fmtDate(r.createdAt)}
+                    </Td>
+                    <Td className="text-ink">{r.actorEmail ?? r.actorUserId}</Td>
+                    <Td className="text-ink">{r.action}</Td>
+                    <Td className="text-muted">{r.reason ?? "—"}</Td>
                   </tr>
                 ))
               )}
-            </tbody>
-          </table>
+            </TableShell>
+          </Card>
         </div>
-      </section>
-    </main>
+      </div>
+    </AppShell>
   );
 }

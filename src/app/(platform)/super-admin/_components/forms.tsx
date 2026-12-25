@@ -9,13 +9,16 @@ import {
 
 const initial: ActionState = { ok: false };
 
+const INPUT =
+  "w-full rounded-xl border border-line bg-white px-3 py-2 text-ink outline-none transition focus:border-green-700 focus:ring-2 focus:ring-green-100";
+
 function Submit({ children }: { children: React.ReactNode }) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
       disabled={pending}
-      className="rounded-lg bg-green-900 px-3 py-2 text-sm font-medium text-cream transition hover:bg-green-800 disabled:opacity-60"
+      className="rounded-full bg-green-900 px-5 py-2.5 text-sm font-semibold text-cream transition hover:bg-green-800 disabled:opacity-60"
     >
       {pending ? "Working…" : children}
     </button>
@@ -47,29 +50,15 @@ export function CreateAcademyForm() {
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="block space-y-1 text-sm">
           <span className="font-medium text-ink">Name</span>
-          <input
-            name="name"
-            required
-            placeholder="Al-Noor Academy"
-            className="w-full rounded-lg border border-line bg-white px-3 py-2 text-ink outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
-          />
+          <input name="name" required placeholder="Al-Noor Academy" className={INPUT} />
         </label>
         <label className="block space-y-1 text-sm">
           <span className="font-medium text-ink">Slug</span>
-          <input
-            name="slug"
-            required
-            placeholder="al-noor"
-            className="w-full rounded-lg border border-line bg-white px-3 py-2 text-ink outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
-          />
+          <input name="slug" required placeholder="al-noor" className={INPUT} />
         </label>
         <label className="block space-y-1 text-sm">
           <span className="font-medium text-ink">Timezone</span>
-          <input
-            name="timezone"
-            defaultValue="UTC"
-            className="w-full rounded-lg border border-line bg-white px-3 py-2 text-ink outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
-          />
+          <input name="timezone" defaultValue="UTC" className={INPUT} />
         </label>
       </div>
       <Notice state={state} />
@@ -97,9 +86,14 @@ export function AcademyStatusForm({
         required
         placeholder="Reason"
         aria-label="Reason"
-        className="w-40 rounded-lg border border-line bg-white px-2 py-1.5 text-sm text-ink outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
+        className="w-40 rounded-xl border border-line bg-white px-3 py-1.5 text-sm text-ink outline-none transition focus:border-green-700 focus:ring-2 focus:ring-green-100"
       />
-      <Submit>{label}</Submit>
+      <button
+        type="submit"
+        className="rounded-full border border-line px-3 py-1.5 text-sm font-medium text-ink transition hover:bg-ivory"
+      >
+        {label}
+      </button>
       {state.error ? (
         <span className="text-xs text-red-700" role="alert">
           {state.error}
