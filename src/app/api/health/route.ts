@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { missingEnv } from "@/lib/env";
-import { createServiceClient } from "@/lib/supabase/service";
+import { createServiceClient, describeServiceKey } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +12,7 @@ export async function GET(req: Request) {
   if (new URL(req.url).searchParams.has("diag")) {
     const out: Record<string, unknown> = {
       public_url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? null,
+      service_key: describeServiceKey(),
     };
     try {
       const svc = createServiceClient();
