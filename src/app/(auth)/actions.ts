@@ -3,6 +3,7 @@ import { z } from "zod";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getRequestOrigin } from "@/lib/auth/origin";
+import { resolveLandingPath } from "@/lib/auth/landing";
 
 // All auth inputs are zod-validated server-side (SPEC §0.6). These actions never
 // trust the client for anything beyond email + password; role and academy
@@ -57,13 +58,17 @@ export async function signInAction(
   }
 
   const supabase = await createServerSupabase();
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
   });
-  if (error) return { ok: false, error: "Invalid email or password." };
+  if (error || !data.user) return { ok: false, error: "Invalid email or password." };
 
-  redirect("/");
+  // Route to the user's portal based on their role/membership, not the public
+  // landing page. Platform admin -> /super-admin; else first active membership's
+  // portal; else "/".
+  const dest = await resolveLandingPath(data.user.id);
+  redirect(dest);
 }
 
 export async function signOutAction(): Promise<void> {
