@@ -1,4 +1,5 @@
 import { createServerSupabase } from "@/lib/supabase/server";
+import { GuardError } from "@/lib/auth/errors";
 
 export type SessionUser = {
   id: string;
@@ -27,9 +28,9 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 export async function requireSessionUser(): Promise<SessionUser> {
   const user = await getSessionUser();
   if (!user) {
-    const err = new Error("Not authenticated") as Error & { code?: string };
-    err.code = "unauthenticated";
-    throw err;
+    // Must be a GuardError so guard-page.ts maps it to a /login redirect.
+    // A plain Error here falls through guardPage and surfaces as a 500.
+    throw new GuardError("unauthenticated");
   }
   return user;
 }
