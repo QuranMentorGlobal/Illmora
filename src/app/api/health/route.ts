@@ -11,8 +11,6 @@ export async function GET(req: Request) {
   // the exact error. Remove after debugging the service key.
   if (new URL(req.url).searchParams.has("diag")) {
     const out: Record<string, unknown> = {
-      has_service_key: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
-      service_key_prefix: (process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").slice(0, 6),
       public_url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? null,
     };
     try {
