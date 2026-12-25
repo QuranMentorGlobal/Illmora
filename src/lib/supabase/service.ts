@@ -15,38 +15,6 @@ export const SERVICE_MODULE_SENTINEL =
 
 let cached: SupabaseClient | null = null;
 
-// TEMP DIAGNOSTIC: describe which env var / key type the service client uses,
-// without exposing any secret value. Remove with the /api/health?diag probe.
-export function describeServiceKey(): { source: string; kind: string } {
-  const secret = process.env.SUPABASE_SECRET_KEY?.trim();
-  const legacy = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  const key = secret || legacy;
-  const source = secret
-    ? "SUPABASE_SECRET_KEY"
-    : legacy
-      ? "SUPABASE_SERVICE_ROLE_KEY"
-      : "none";
-  let kind = "none";
-  if (key) {
-    if (key.startsWith("sb_publishable_")) kind = "publishable(anon)";
-    else if (key.startsWith("sb_secret_")) kind = "secret(service)";
-    else if (key.startsWith("eyJ")) {
-      kind = "jwt";
-      try {
-        const payload = JSON.parse(
-          Buffer.from(key.split(".")[1], "base64").toString("utf8"),
-        );
-        kind = `jwt:role=${payload.role}`;
-      } catch {
-        kind = "jwt:unparseable";
-      }
-    } else {
-      kind = "other";
-    }
-  }
-  return { source, kind };
-}
-
 /**
  * Supabase client authenticated with the service-role key. Bypasses RLS.
  * Use ONLY for operations that are deliberately cross-tenant or pre-auth:

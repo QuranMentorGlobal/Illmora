@@ -1,29 +1,11 @@
 import { NextResponse } from "next/server";
 import { missingEnv } from "@/lib/env";
-import { createServiceClient, describeServiceKey } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
 
 // Health check (SPEC §0.3 / §9): asserts every required env var is present AND
 // that Supabase is reachable. Returns 503 if either fails.
-export async function GET(req: Request) {
-  // TEMP DIAGNOSTIC: /api/health?diag=1 tries a service-role read and reports
-  // the exact error. Remove after debugging the service key.
-  if (new URL(req.url).searchParams.has("diag")) {
-    const out: Record<string, unknown> = {
-      public_url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? null,
-      service_key: describeServiceKey(),
-    };
-    try {
-      const svc = createServiceClient();
-      const { data, error } = await svc.from("platform_admins").select("user_id").limit(1);
-      out.service_read = error ? { ok: false, error: error.message, code: error.code } : { ok: true, rows: data?.length ?? 0 };
-    } catch (e) {
-      out.service_read = { ok: false, threw: e instanceof Error ? e.message : String(e) };
-    }
-    return NextResponse.json(out);
-  }
-
+export async function GET() {
   const missing = missingEnv();
   if (missing.length > 0) {
     return NextResponse.json(

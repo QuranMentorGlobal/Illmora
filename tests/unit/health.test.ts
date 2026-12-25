@@ -33,7 +33,7 @@ describe("GET /api/health", () => {
   it("returns 503 when a required env var is missing (SPEC §9)", async () => {
     delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     const fetchSpy = vi.spyOn(globalThis, "fetch");
-    const res = await GET(new Request("http://localhost/api/health"));
+    const res = await GET();
     expect(res.status).toBe(503);
     const body = await res.json();
     expect(body.ok).toBe(false);
@@ -45,7 +45,7 @@ describe("GET /api/health", () => {
 
   it("returns 503 when Supabase is unreachable", async () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("ECONNREFUSED"));
-    const res = await GET(new Request("http://localhost/api/health"));
+    const res = await GET();
     expect(res.status).toBe(503);
     const body = await res.json();
     expect(body.error).toBe("supabase_unreachable");
@@ -55,7 +55,7 @@ describe("GET /api/health", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(JSON.stringify({ date: "now" }), { status: 200 }),
     );
-    const res = await GET(new Request("http://localhost/api/health"));
+    const res = await GET();
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.ok).toBe(true);
