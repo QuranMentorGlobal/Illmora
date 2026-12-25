@@ -1,5 +1,6 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
+import { getUserEmailMap } from "@/lib/auth/users";
 import type { AcademyStatus } from "@/lib/tenancy/resolve";
 
 // Super-admin (platform) read layer (SPEC §2, §3). SERVER-ONLY. Uses the service
@@ -66,24 +67,6 @@ function emptyCounts(): MemberCounts {
   return { total: 0, active: 0, academy_admin: 0, teacher: 0, student: 0 };
 }
 
-// Maps user ids -> email for display. Resolves against auth.users via the admin
-// API (the app never queries auth.users directly).
-// NOTE (scale): reads the first page of auth users. Fine for Phase 1; paginate
-// if the user base grows past perPage.
-async function userEmailMap(userIds: string[]): Promise<Map<string, string>> {
-  const wanted = new Set(userIds.filter(Boolean));
-  const map = new Map<string, string>();
-  if (wanted.size === 0) return map;
-
-  const service = createServiceClient();
-  const { data, error } = await service.auth.admin.listUsers({ page: 1, perPage: 1000 });
-  if (error || !data) return map;
-  for (const u of data.users) {
-    if (u.email && wanted.has(u.id)) map.set(u.id, u.email);
-  }
-  return map;
-}
-
 export async function getAcademyOverview(): Promise<{
   academies: AcademyOverview[];
   stats: PlatformStats;
@@ -145,7 +128,7 @@ export async function getRecentAudit(limit = 20): Promise<AuditRow[]> {
     reason: string | null;
     created_at: string | null;
   }>;
-  const emails = await userEmailMap(rows.map((r) => r.actor_user_id));
+  const emails = await getUserEmailMap(rows.map((r) => r.actor_user_id));
 
   return rows.map((r) => ({
     id: r.id,
@@ -165,6 +148,6 @@ export async function getPlatformAdmins(): Promise<PlatformAdminRow[]> {
   if (error || !data) return [];
 
   const rows = data as Array<{ user_id: string }>;
-  const emails = await userEmailMap(rows.map((r) => r.user_id));
+  const emails = await getUserEmailMap(rows.map((r) => r.user_id));
   return rows.map((r) => ({ userId: r.user_id, email: emails.get(r.user_id) ?? null }));
 }
